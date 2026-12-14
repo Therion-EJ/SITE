@@ -1,12 +1,16 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Code, Cpu, Settings, BarChart3, Users, GraduationCap, Target, Zap, Quote, ChevronRight } from "lucide-react";
-import heroBg from "@/assets/hero-bg.jpg";
 import pantherLogo from "/therion.png";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { fadeUp } from "@/lib/animations";
 import { NumeroComercial } from "@/constants";
+import { useState } from "react";
+import { FlickeringGrid, type ImageBounds } from "@/components/ui/flickering-grid";
+import { TypingAnimation } from "@/components/ui/typing-animation";
+
+
 const diferenciais = [
   { icon: Users, title: "Equipe Técnica Qualificada", desc: "Membros selecionados com rigor, capacitados para entregar soluções de alto nível." },
   { icon: GraduationCap, title: "Supervisão de Professores", desc: "Projetos orientados por especialistas com experiência acadêmica e de mercado." },
@@ -33,42 +37,68 @@ const depoimentos = [
   { nome: "Leonardo Monteiro da Silva", cargo: "Fundador, Arcseed", texto: "Ótimo atendimento." },
 ];
 
+// Espaço entre a borda direita do logo no grid e o texto do hero
+const LOGO_TEXT_GAP = 48;
+
 const Index = () => {
+  const [logoBounds, setLogoBounds] = useState<ImageBounds | null>(null);
+  // Só atualiza o estado se a caixa mudou, evitando renders à toa
+  const handleLogoBounds = (b: ImageBounds) =>
+    setLogoBounds((prev) =>
+      prev && prev.x === b.x && prev.y === b.y && prev.width === b.width && prev.height === b.height ? prev : b
+    );
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
 
       {/* Hero */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
-        <div className="absolute inset-0">
-          <img src={heroBg} alt="" className="w-full h-full object-cover opacity-20" />
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* <div className="absolute inset-0">
           <div className="absolute inset-0 bg-gradient-to-b from-background via-background/80 to-background" />
-        </div>
-
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center space-y-8">
-            <motion.div initial="hidden" animate="visible" custom={0} variants={fadeUp}>
-              <img src={pantherLogo} alt="Therion Panther" className="h-auto w-32 mx-auto mb-6 animate-float" />
-            </motion.div>
-
-            <motion.h1
-              initial="hidden" animate="visible" custom={1} variants={fadeUp}
+        </div> */}
+ 
+        <div className="mx-auto relative z-10 flex h-screen w-[100vw] items-center">
+          <FlickeringGrid
+          className="absolute inset-0 z-0 size-full"
+          squareSize={4}
+          gridGap={6}
+          color="rgb(244, 37, 140)"
+          maxOpacity={0.7}
+          flickerChance={0.1}
+          imageSrc={pantherLogo}
+          imageScale={0.6}
+          imageAlign="left"
+          imageOffset={{ x: 5, y: 0 }}
+          onImageBounds={handleLogoBounds}/>
+          <div
+            className="max-w-4xl ml-auto space-y-8 text-start z-10"
+            style={logoBounds ? { marginLeft: logoBounds.x + logoBounds.width + LOGO_TEXT_GAP } : undefined}
+          >
+            <TypingAnimation
+              words={["Inteligência", "Estratégia", "Rosa choque por resultados"]}
+              blinkCursor={true}
+              pauseDelay={2000}
+              cursorStyle="underscore"
+              loop
+              typeSpeed={50}
+              className="text-[50px] font-bold"
+            />
+            {/* <h1
               className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight tracking-tight"
             >
               Inteligência, Estratégia e {" "}
               <span className="text-gradient">Rosa Choque Por Resultados</span>
-            </motion.h1>
+            </h1> */}
 
-            <motion.p
-              initial="hidden" animate="visible" custom={2} variants={fadeUp}
-              className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed"
+            <p
+              className="text-lg md:text-xl text-muted-foreground max-w-2xl"
             >
               A Therion conecta conhecimento técnico à aplicação prática para transformar empresas.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial="hidden" animate="visible" custom={3} variants={fadeUp}
-              className="flex flex-col sm:flex-row gap-4 justify-center"
+            <div
+              className="flex flex-col sm:flex-row gap-4"
             >
               <Button variant="hero" size="lg" asChild>
                 <a href={`https://wa.me/${NumeroComercial}`}  target="_blank" rel="noopener noreferrer" className="gap-2">
@@ -78,7 +108,7 @@ const Index = () => {
               <Button variant="hero-outline" size="lg" asChild>
                 <a href="#sobre">Conheça a Therion</a>
               </Button>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
