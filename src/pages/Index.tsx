@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight, BarChart3, ChevronRight, Code, Cpu, GraduationCap, Quote, Settings, Target, Users, Zap,
@@ -50,6 +50,26 @@ const heroCursorClass = (text: string) => {
 
 // Espaço entre a borda direita do logo no grid e o texto do hero
 const LOGO_TEXT_GAP = 48;
+// Tamanho de uma célula do FlickeringGrid (squareSize + gridGap), em px
+const GRID_SQUARE = 4;
+const GRID_GAP = 6;
+const GRID_CELL = GRID_SQUARE + GRID_GAP;
+// Margem mínima nas laterais quando logo + texto quase não cabem na tela
+const HERO_MIN_SIDE = 32;
+
+// Observa a largura de um elemento (ResizeObserver)
+function useElementWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
 
 // ─── Conteúdo ────────────────────────────────────────────────────────────────
 const diferenciais = [
@@ -97,27 +117,36 @@ const Index = () => {
       prev && prev.x === b.x && prev.y === b.y && prev.width === b.width && prev.height === b.height ? prev : b
     );
 
+  // Centraliza o conjunto logo + espaço + texto na largura do hero
+  const [heroRef, heroWidth] = useElementWidth<HTMLElement>();
+  const [textRef, textWidth] = useElementWidth<HTMLDivElement>();
+  const centered = !isMobile && logoBounds !== null && heroWidth > 0 && textWidth > 0;
+  const groupLeft = centered
+    ? Math.max(HERO_MIN_SIDE, (heroWidth - (logoBounds.width + LOGO_TEXT_GAP + textWidth)) / 2)
+    : HERO_MIN_SIDE;
+
   return (
     <>
       {/* ── Hero ── */}
-      <section className="relative flex min-h-svh items-center overflow-hidden">
+      <section ref={heroRef} className="relative flex min-h-svh items-center overflow-hidden">
         <FlickeringGrid
           className="absolute inset-0 z-0 size-full [mask-image:linear-gradient(to_bottom,#000_70%,transparent)]"
-          squareSize={4}
-          gridGap={6}
+          squareSize={GRID_SQUARE}
+          gridGap={GRID_GAP}
           color="rgb(244, 37, 140)"
           maxOpacity={isMobile ? 0.35 : 0.7}
           flickerChance={0.1}
           imageSrc={isMobile ? undefined : LOGO_SRC}
-          imageScale={0.7}
+          imageScale={0.6}
           imageAlign="left"
-          imageOffset={{ x: 5, y: 0 }}
+          imageOffset={{ x: groupLeft / GRID_CELL, y: 0 }}
           onImageBounds={handleLogoBounds}
         />
 
         <div
-          className="relative z-10 ml-auto w-full max-w-4xl space-y-7 px-5 pt-24 pb-16 md:px-0 md:pr-8"
-          style={logoBounds && !isMobile ? { marginLeft: logoBounds.x + logoBounds.width + LOGO_TEXT_GAP } : undefined}
+          ref={textRef}
+          className="relative z-10 ml-auto w-full max-w-4xl space-y-7 px-5 pt-24 pb-16 md:w-fit md:px-0 md:pr-8"
+          style={logoBounds && !isMobile ? { marginLeft: groupLeft + logoBounds.width + LOGO_TEXT_GAP } : undefined}
         >
           {/* <BlurFade delay={0.05}>
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-background/60 px-3 py-1 backdrop-blur-sm">
@@ -246,12 +275,14 @@ const Index = () => {
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
-                  <div className="flex flex-1 flex-col gap-4 p-6">
-                    <span className="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{p.categoria}</span>
-                    <h3 className="font-display text-lg font-semibold">{p.title}</h3>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      <span className="font-medium text-foreground">Resultado: </span>{p.resultado}
-                    </p>
+                  <div className="flex flex-1 flex-col gap-y-6 p-6">
+                    <div className="flex flex-col gap-4">
+                      <span className="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{p.categoria}</span>
+                      <h3 className="font-display text-lg font-semibold">{p.title}</h3>
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        <span className="font-medium text-foreground">Resultado: </span>{p.resultado}
+                      </p>
+                    </div>
                     <a
                       href={whatsappUrl(p.msgDeContato)}
                       target="_blank"
