@@ -9,6 +9,31 @@ import { NumeroComercial } from "@/constants";
 import { useState } from "react";
 import { FlickeringGrid, type ImageBounds } from "@/components/ui/flickering-grid";
 import { TypingAnimation } from "@/components/ui/typing-animation";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+
+// Mesmas classes na animação e nas cópias invisíveis, para medirem igual
+const HERO_TYPING_CLASS = "text-[50px] font-bold tracking-[-0.02em]";
+
+const HERO_WORDS = ["Inteligência", "Estratégia", "Rosa choque por resultados"];
+// Palavra → classes do texto e do cursor enquanto ela está sendo digitada/exibida
+const HERO_HIGHLIGHTS: Record<string, { text: string; cursor: string }> = {
+  "Rosa choque por resultados": { text: "text-gradient", cursor: "text-primary" },
+};
+
+const findHighlight = (text: string) =>
+  Object.keys(HERO_HIGHLIGHTS).find((w) => text && w.startsWith(text));
+
+// O texto digitado é sempre um prefixo da palavra atual: se for prefixo de uma
+// palavra destacada, aplica a cor desde a primeira letra
+const renderHeroText = (text: string) => {
+  const word = findHighlight(text);
+  return word ? <span className={HERO_HIGHLIGHTS[word].text}>{text}</span> : text;
+};
+
+const heroCursorClass = (text: string) => {
+  const word = findHighlight(text);
+  return word ? HERO_HIGHLIGHTS[word].cursor : undefined;
+};
 
 
 const diferenciais = [
@@ -41,6 +66,7 @@ const depoimentos = [
 const LOGO_TEXT_GAP = 48;
 
 const Index = () => {
+  const isMobile = useIsMobile();
   const [logoBounds, setLogoBounds] = useState<ImageBounds | null>(null);
   // Só atualiza o estado se a caixa mudou, evitando renders à toa
   const handleLogoBounds = (b: ImageBounds) =>
@@ -64,26 +90,42 @@ const Index = () => {
           squareSize={4}
           gridGap={6}
           color="rgb(244, 37, 140)"
-          maxOpacity={0.7}
+          maxOpacity={window.innerWidth > 768 ? 0.7 : 0.4}
           flickerChance={0.1}
-          imageSrc={pantherLogo}
+          imageSrc={isMobile ? undefined : pantherLogo}
           imageScale={0.6}
           imageAlign="left"
           imageOffset={{ x: 5, y: 0 }}
           onImageBounds={handleLogoBounds}/>
           <div
-            className="max-w-4xl ml-auto space-y-8 text-start z-10"
-            style={logoBounds ? { marginLeft: logoBounds.x + logoBounds.width + LOGO_TEXT_GAP } : undefined}
+            className="max-w-4xl ml-auto space-y-8 text-start z-10 px-[5%] md:px-0"
+            style={logoBounds && !isMobile ? { marginLeft: logoBounds.x + logoBounds.width + LOGO_TEXT_GAP } : undefined}
           >
-            <TypingAnimation
-              words={["Inteligência", "Estratégia", "Rosa choque por resultados"]}
-              blinkCursor={true}
-              pauseDelay={2000}
-              cursorStyle="underscore"
-              loop
-              typeSpeed={50}
-              className="text-[50px] font-bold"
-            />
+            {/* Todas as palavras ficam empilhadas na mesma célula do grid: as cópias invisíveis
+                fixam a altura na da palavra mais alta, e a animação, alinhada embaixo (self-end),
+                cresce para cima em vez de empurrar o conteúdo abaixo */}
+            <div className="grid">
+              {HERO_WORDS.map((word) => (
+                <span
+                  key={word}
+                  aria-hidden
+                  className={`invisible col-start-1 row-start-1 ${HERO_TYPING_CLASS}`}
+                >
+                  {word}_
+                </span>
+              ))}
+              <TypingAnimation
+                words={HERO_WORDS}
+                renderText={renderHeroText}
+                cursorClassName={heroCursorClass}
+                blinkCursor={true}
+                pauseDelay={2000}
+                cursorStyle="underscore"
+                loop
+                typeSpeed={50}
+                className={`col-start-1 row-start-1 self-end ${HERO_TYPING_CLASS}`}
+              />
+            </div>
             {/* <h1
               className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight tracking-tight"
             >
@@ -91,8 +133,11 @@ const Index = () => {
               <span className="text-gradient">Rosa Choque Por Resultados</span>
             </h1> */}
 
+            {/* Celular: cartão arredondado com sombra leve · md+: texto normal */}
             <p
-              className="text-lg md:text-xl text-muted-foreground max-w-2xl"
+              className="text-lg md:text-xl text-muted-foreground max-w-2xl
+                rounded-2xl bg-card p-4 shadow-md ring-1 ring-border/50
+                md:rounded-none md:bg-transparent md:p-0 md:shadow-none md:ring-0"
             >
               A Therion conecta conhecimento técnico à aplicação prática para transformar empresas.
             </p>
@@ -102,10 +147,10 @@ const Index = () => {
             >
               <Button variant="hero" size="lg" asChild>
                 <a href={`https://wa.me/${NumeroComercial}`}  target="_blank" rel="noopener noreferrer" className="gap-2">
-                  Solicitar Proposta <ArrowRight size={18} />
+                  Solicitar Proposta
                 </a>
               </Button>
-              <Button variant="hero-outline" size="lg" asChild>
+              <Button variant="hero-soft" size="lg" asChild>
                 <a href="#sobre">Conheça a Therion</a>
               </Button>
             </div>
@@ -278,7 +323,7 @@ const Index = () => {
               </p>
               <Button variant="hero-outline" size="lg" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary" asChild>
                 <a href={`https://wa.me/${NumeroComercial}`} target="_blank" rel="noopener noreferrer" className="gap-2">
-                  Solicitar Proposta <ArrowRight size={18} />
+                  Solicitar Proposta
                 </a>
               </Button>
             </div>

@@ -31,38 +31,9 @@ const Navbar = () => {
 
   return (
     <nav
-      className="fixed z-50 inset-x-3 bottom-3 rounded-2xl glass-nav
-        md:inset-x-4 md:bottom-auto md:top-4 md:mx-auto md:max-w-5xl"
+      className="fixed z-50 inset-x-3 top-3 rounded-2xl glass-nav
+        md:inset-x-4 md:top-4 md:mx-auto md:max-w-5xl"
     >
-      {/* Menu mobile: abre para cima, acima da barra. Animação só com CSS (grid 0fr → 1fr) */}
-      <div
-        className={`md:hidden grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out ${
-          isOpen ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"
-        }`}
-        aria-hidden={!isOpen}
-      >
-        <div className="overflow-hidden">
-            <div className="flex flex-col gap-4 p-6 border-b border-white/10">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={() => setIsOpen(false)}
-                  className={`text-base font-medium transition-colors hover:text-primary ${
-                    location.pathname === link.path ? "text-primary" : "text-muted-foreground"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <Button variant="hero" asChild>
-                <a href={`https://wa.me/${NumeroComercial}`} target="_blank" rel="noopener noreferrer">
-                  Solicitar Proposta
-                </a>
-              </Button>
-            </div>
-        </div>
-      </div>
 
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         <a href="/" onClick={goHomeTop} className="group flex items-center gap-2" aria-label="Therion — início">
@@ -96,6 +67,36 @@ const Navbar = () => {
         <button className="md:hidden text-foreground" onClick={() => setIsOpen(!isOpen)} aria-label="Menu">
           {isOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
+      </div>
+
+      {/* Menu mobile: abre para baixo, abaixo da barra. Animação só com CSS (grid 0fr → 1fr) */}
+      <div
+        className={`md:hidden grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out ${
+          isOpen ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"
+        }`}
+        aria-hidden={!isOpen}
+      >
+        <div className="overflow-hidden">
+            <div className="flex flex-col gap-4 p-6 border-t border-white/10">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  onClick={() => setIsOpen(false)}
+                  className={`text-base font-medium transition-colors hover:text-primary ${
+                    location.pathname === link.path ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+              <Button variant="hero" asChild>
+                <a href={`https://wa.me/${NumeroComercial}`} target="_blank" rel="noopener noreferrer">
+                  Solicitar Proposta
+                </a>
+              </Button>
+            </div>
+        </div>
       </div>
     </nav>
   );

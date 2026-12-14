@@ -16,6 +16,10 @@
     --popover-foreground: 240 10% 8%;
 
     --primary: 330 90% 55%;
+    /* Rosa suave e sólido (derivado do --primary) */
+    --primary-soft: 330 65% 90%;
+    --primary-soft-hover: 330 65% 85%;
+    --primary-soft-foreground: 330 70% 35%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 330 30% 95%;
@@ -58,6 +62,10 @@
     --popover: 240 10% 10%;
     --popover-foreground: 0 0% 95%;
     --primary: 330 90% 55%;
+    /* Rosa suave e sólido (derivado do --primary) */
+    --primary-soft: 330 35% 24%;
+    --primary-soft-hover: 330 38% 30%;
+    --primary-soft-foreground: 330 90% 85%;
     --primary-foreground: 0 0% 100%;
     --secondary: 330 30% 15%;
     --secondary-foreground: 330 90% 70%;

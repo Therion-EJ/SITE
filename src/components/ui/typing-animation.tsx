@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type ComponentType,
+  type ReactNode,
   type RefAttributes,
   type RefObject,
 } from "react"
@@ -55,6 +56,10 @@ interface TypingAnimationProps extends Omit<MotionProps, "children"> {
   showCursor?: boolean
   blinkCursor?: boolean
   cursorStyle?: "line" | "block" | "underscore"
+  /** Decide como desenhar o texto já digitado (ex.: colorir uma palavra) */
+  renderText?: (text: string) => ReactNode
+  /** Classe extra do cursor; pode depender do texto já digitado */
+  cursorClassName?: string | ((text: string) => string | undefined)
 }
 
 export function TypingAnimation({
@@ -72,6 +77,8 @@ export function TypingAnimation({
   showCursor = true,
   blinkCursor = true,
   cursorStyle = "line",
+  renderText,
+  cursorClassName,
   ...props
 }: TypingAnimationProps) {
   const MotionComponent = motionElements[
@@ -223,10 +230,16 @@ export function TypingAnimation({
       )}
       {...props}
     >
-      {displayedText}
+      {renderText ? renderText(displayedText) : displayedText}
       {shouldShowCursor && (
         <span
-          className={cn("inline-block", blinkCursor && "animate-blink-cursor")}
+          className={cn(
+            "inline-block",
+            blinkCursor && "animate-blink-cursor",
+            typeof cursorClassName === "function"
+              ? cursorClassName(displayedText)
+              : cursorClassName
+          )}
         >
           {getCursorChar()}
         </span>
