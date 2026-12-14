@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import pantherLogo from "/therion.png";
-import { NumeroComercial } from "@/constants";
+import { LOGO_SMALL_SRC, NAV_LINKS, whatsappUrl } from "@/constants";
+import { cn } from "@/lib/utils";
 
-const navLinks = [
-  { label: "Home", path: "/" },
-  { label: "Sobre", path: "/sobre" },
-  { label: "Serviços", path: "/servicos" },
-  { label: "Produtos", path: "/produtos" },
-  { label: "Contato", path: "/contato" },
-];
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    "relative text-sm font-medium transition-colors hover:text-foreground",
+    isActive ? "text-foreground" : "text-muted-foreground",
+    // indicador da página atual: barrinha rosa abaixo do link
+    "after:absolute after:-bottom-1.5 after:left-1/2 after:h-0.5 after:w-4 after:-translate-x-1/2 after:rounded-full after:bg-primary after:transition-transform after:duration-300",
+    isActive ? "after:scale-x-100" : "after:scale-x-0"
+  );
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -24,8 +25,7 @@ const Navbar = () => {
     if (location.pathname === "/") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      navigate("/");
-      requestAnimationFrame(() => window.scrollTo({ top: 0 }));
+      navigate("/"); // o Layout já leva ao topo na troca de rota
     }
   };
 
@@ -34,68 +34,73 @@ const Navbar = () => {
       className="fixed z-50 inset-x-3 top-3 rounded-2xl glass-nav
         md:inset-x-4 md:top-4 md:mx-auto md:max-w-5xl"
     >
-
-      <div className="container mx-auto flex items-center justify-between h-16 px-4">
-        <a href="/" onClick={goHomeTop} className="group flex items-center gap-2" aria-label="Therion — início">
-          <img src={pantherLogo} alt="Therion" className="h-10 w-10 object-contain" />
+      <div className="flex h-16 items-center justify-between px-4 md:px-5">
+        <Link to="/" onClick={goHomeTop} className="group flex items-center gap-2" aria-label="Therion — início">
+          <img src={LOGO_SMALL_SRC} alt="" width={40} height={31} className="h-10 w-10 object-contain" />
           <span className="font-display text-xl font-bold tracking-tight opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100">
             THERION
           </span>
-        </a>
+        </Link>
 
-        {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.path}
-              to={link.path}
-              className={`text-sm font-medium transition-colors hover:text-primary ${
-                location.pathname === link.path ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
+        {/* Desktop */}
+        <div className="hidden items-center gap-7 md:flex">
+          {NAV_LINKS.map((link) => (
+            <NavLink key={link.path} to={link.path} end={link.path === "/"} className={linkClass}>
               {link.label}
-            </Link>
+            </NavLink>
           ))}
-          <Button variant="hero" size="sm" asChild>
-            <a href={`https://wa.me/${NumeroComercial}`} target="_blank" rel="noopener noreferrer">
+          <Button variant="hero" size="sm" className="rounded-full px-5" asChild>
+            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
               Solicitar Proposta
             </a>
           </Button>
         </div>
 
-        {/* Mobile toggle */}
-        <button className="md:hidden text-foreground" onClick={() => setIsOpen(!isOpen)} aria-label="Menu">
+        {/* Botão do menu (celular) */}
+        <button
+          className="text-foreground md:hidden"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={isOpen}
+          aria-controls="mobile-menu"
+        >
           {isOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
-      {/* Menu mobile: abre para baixo, abaixo da barra. Animação só com CSS (grid 0fr → 1fr) */}
+      {/* Menu celular: abre para baixo. Animação só com CSS (grid 0fr → 1fr) */}
       <div
-        className={`md:hidden grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out ${
+        id="mobile-menu"
+        className={cn(
+          "grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out md:hidden",
           isOpen ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"
-        }`}
+        )}
         aria-hidden={!isOpen}
       >
         <div className="overflow-hidden">
-            <div className="flex flex-col gap-4 p-6 border-t border-white/10">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={() => setIsOpen(false)}
-                  className={`text-base font-medium transition-colors hover:text-primary ${
-                    location.pathname === link.path ? "text-primary" : "text-muted-foreground"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <Button variant="hero" asChild>
-                <a href={`https://wa.me/${NumeroComercial}`} target="_blank" rel="noopener noreferrer">
-                  Solicitar Proposta
-                </a>
-              </Button>
-            </div>
+          <div className="flex flex-col gap-1 border-t border-white/10 p-4">
+            {NAV_LINKS.map((link) => (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                end={link.path === "/"}
+                onClick={() => setIsOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    "rounded-xl px-3 py-2.5 text-base font-medium transition-colors",
+                    isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"
+                  )
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+            <Button variant="hero" className="mt-2 rounded-full" asChild>
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
+                Solicitar Proposta
+              </a>
+            </Button>
+          </div>
         </div>
       </div>
     </nav>

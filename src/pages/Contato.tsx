@@ -1,21 +1,32 @@
-import { motion } from "framer-motion";
-import { Mail, MessageCircle, Instagram, Linkedin, Send } from "lucide-react";
+import { useState } from "react";
+import { Instagram, Linkedin, Mail, MessageCircle, Send } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import { useState } from "react";
-import { toast } from "sonner";
-import { fadeUp } from "@/lib/animations";
-import { NumeroComercial } from "@/constants";
+import { BlurFade } from "@/components/ui/blur-fade";
+import { ShineBorder } from "@/components/ui/shine-border";
+import { MagicCard } from "@/components/ui/magic-card";
+import { PageHero } from "@/components/layout/PageHero";
+import { Section } from "@/components/layout/Section";
+import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL, whatsappUrl } from "@/constants";
+
+// Substitua com a URL do seu Google Form (ex: https://docs.google.com/forms/d/[FORM_ID]/formResponse)
+const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeqpCeLpYBWzhw1AAJT9OvsvjPrhgui4AJ_0Uh2sgZCDcZKWg/formResponse";
+
+const canais = [
+  { href: whatsappUrl(), external: true, icon: MessageCircle, title: "WhatsApp", desc: "Resposta rápida em horário comercial" },
+  { href: `mailto:${EMAIL}`, external: false, icon: Mail, title: "Email", desc: EMAIL },
+];
+
+const redes = [
+  { href: INSTAGRAM_URL, icon: Instagram, label: "Instagram" },
+  { href: LINKEDIN_URL, icon: Linkedin, label: "LinkedIn" },
+];
 
 const Contato = () => {
   const [form, setForm] = useState({ nome: "", email: "", mensagem: "" });
   const [loading, setLoading] = useState(false);
-
-  // Substitua com a URL do seu Google Form (ex: https://docs.google.com/forms/d/[FORM_ID]/formResponse)
-  const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeqpCeLpYBWzhw1AAJT9OvsvjPrhgui4AJ_0Uh2sgZCDcZKWg/formResponse";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,32 +55,25 @@ const Contato = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <>
+      <PageHero
+        eyebrow="Contato"
+        title={<>Vamos <span className="text-gradient">conversar?</span></>}
+        description="Entre em contato e descubra como podemos ajudar sua empresa."
+      />
 
-      <section className="pt-32 pb-20 bg-muted/50">
-        <div className="container mx-auto px-4 text-center max-w-3xl">
-          <motion.span initial="hidden" animate="visible" custom={0} variants={fadeUp} className="text-primary font-display font-semibold text-sm uppercase tracking-widest">
-            Contato
-          </motion.span>
-          <motion.h1 initial="hidden" animate="visible" custom={1} variants={fadeUp} className="font-display text-4xl md:text-5xl font-bold mt-4 mb-6">
-            Vamos <span className="text-gradient">conversar?</span>
-          </motion.h1>
-          <motion.p initial="hidden" animate="visible" custom={2} variants={fadeUp} className="text-muted-foreground text-lg leading-relaxed">
-            Entre em contato e descubra como podemos ajudar sua empresa.
-          </motion.p>
-        </div>
-      </section>
-
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-5xl mx-auto">
-            {/* Form */}
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp}>
-              <form onSubmit={handleSubmit} className="space-y-6">
+      <Section className="pt-4 md:pt-8 pb-28 md:pb-36">
+        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 md:grid-cols-5">
+          {/* Formulário */}
+          <BlurFade inView className="md:col-span-3">
+            <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 md:p-8">
+              <ShineBorder borderWidth={1.5} duration={14} shineColor={["#f4258c", "#ff7ac0", "#b0127a"]} />
+              <form onSubmit={handleSubmit} className="relative space-y-5">
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Nome</label>
+                  <label htmlFor="nome" className="mb-2 block text-sm font-medium">Nome</label>
                   <Input
+                    id="nome"
+                    autoComplete="name"
                     placeholder="Seu nome completo"
                     value={form.nome}
                     onChange={(e) => setForm({ ...form, nome: e.target.value })}
@@ -77,9 +81,12 @@ const Contato = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Email</label>
+                  <label htmlFor="email" className="mb-2 block text-sm font-medium">Email</label>
                   <Input
+                    id="email"
                     type="email"
+                    autoComplete="email"
+                    inputMode="email"
                     placeholder="seu@email.com"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -87,8 +94,9 @@ const Contato = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Mensagem</label>
+                  <label htmlFor="mensagem" className="mb-2 block text-sm font-medium">Mensagem</label>
                   <Textarea
+                    id="mensagem"
                     placeholder="Descreva seu projeto ou desafio..."
                     rows={5}
                     value={form.mensagem}
@@ -96,65 +104,59 @@ const Contato = () => {
                     required
                   />
                 </div>
-                <Button variant="hero" size="lg" type="submit" disabled={loading} className="w-full gap-2">
+                <Button variant="hero" size="lg" type="submit" disabled={loading} className="w-full gap-2 rounded-full">
                   {loading ? "Enviando..." : "Enviar Mensagem"} <Send size={18} />
                 </Button>
               </form>
-            </motion.div>
+            </div>
+          </BlurFade>
 
-            {/* Info */}
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="space-y-8">
-              <div>
-                <h3 className="font-display text-xl font-bold mb-6">Outras formas de contato</h3>
-                <div className="space-y-4">
+          {/* Outros canais */}
+          <BlurFade inView delay={0.1} className="space-y-8 md:col-span-2">
+            <div>
+              <h2 className="mb-5 font-display text-xl font-bold">Outras formas de contato</h2>
+              <div className="space-y-3">
+                {canais.map((c) => (
+                  <MagicCard key={c.title} className="rounded-2xl">
+                    <a
+                      href={c.href}
+                      {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="flex items-center gap-4 p-4"
+                    >
+                      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-primary text-primary-foreground">
+                        <c.icon size={22} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-display font-semibold">{c.title}</p>
+                        <p className="truncate text-sm text-muted-foreground">{c.desc}</p>
+                      </div>
+                    </a>
+                  </MagicCard>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h2 className="mb-4 font-display text-xl font-bold">Redes Sociais</h2>
+              <div className="flex gap-3">
+                {redes.map((r) => (
                   <a
-                    href={`https://wa.me/${NumeroComercial}`} 
+                    key={r.label}
+                    href={r.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-xl bg-secondary hover:bg-primary hover:text-primary-foreground transition-all duration-300 group"
+                    aria-label={r.label}
+                    className="grid h-12 w-12 place-items-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
                   >
-                    <div className="w-12 h-12 rounded-lg bg-gradient-primary flex items-center justify-center text-primary-foreground group-hover:bg-primary-foreground group-hover:text-primary transition-all">
-                      <MessageCircle size={24} />
-                    </div>
-                    <div>
-                      <p className="font-display font-semibold">WhatsApp</p>
-                      <p className="text-sm opacity-70">Resposta rápida em horário comercial</p>
-                    </div>
+                    <r.icon size={22} />
                   </a>
-
-                  <a
-                    href="mailto:contato@therion.com.br"
-                    className="flex items-center gap-4 p-4 rounded-xl bg-secondary hover:bg-primary hover:text-primary-foreground transition-all duration-300 group"
-                  >
-                    <div className="w-12 h-12 rounded-lg bg-gradient-primary flex items-center justify-center text-primary-foreground group-hover:bg-primary-foreground group-hover:text-primary transition-all">
-                      <Mail size={24} />
-                    </div>
-                    <div>
-                      <p className="font-display font-semibold">Email</p>
-                      <p className="text-sm opacity-70">empresatherion@gmail.com</p>
-                    </div>
-                  </a>
-                </div>
+                ))}
               </div>
-
-              <div>
-                <h3 className="font-display text-xl font-bold mb-4">Redes Sociais</h3>
-                <div className="flex gap-3">
-                  <a href="https://www.instagram.com/therion.ej/" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-xl bg-secondary flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300">
-                    <Instagram size={22} />
-                  </a>
-                  <a href="https://www.linkedin.com/company/therion/" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-xl bg-secondary flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300">
-                    <Linkedin size={22} />
-                  </a>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+            </div>
+          </BlurFade>
         </div>
-      </section>
-
-      <Footer />
-    </div>
+      </Section>
+    </>
   );
 };
 

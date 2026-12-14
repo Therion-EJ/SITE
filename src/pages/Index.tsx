@@ -1,18 +1,31 @@
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, Code, Cpu, Settings, BarChart3, Users, GraduationCap, Target, Zap, Quote, ChevronRight } from "lucide-react";
-import pantherLogo from "/therion.png";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import { fadeUp } from "@/lib/animations";
-import { NumeroComercial } from "@/constants";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight, BarChart3, ChevronRight, Code, Cpu, GraduationCap, Quote, Settings, Target, Users, Zap,
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 import { FlickeringGrid, type ImageBounds } from "@/components/ui/flickering-grid";
 import { TypingAnimation } from "@/components/ui/typing-animation";
+import { BlurFade } from "@/components/ui/blur-fade";
+import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
+import { ShimmerButton } from "@/components/ui/shimmer-button";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import { MagicCard } from "@/components/ui/magic-card";
+import { BentoCard, BentoGrid } from "@/components/ui/bento-grid";
+import { Marquee } from "@/components/ui/marquee";
+import { ShineBorder } from "@/components/ui/shine-border";
+import { DotPattern } from "@/components/ui/dot-pattern";
+import { Section } from "@/components/layout/Section";
+import { SectionHeading } from "@/components/layout/SectionHeading";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { LOGO_SRC, whatsappUrl } from "@/constants";
+import { PRODUTOS, STATS } from "@/data/produtos";
 
+// ─── Hero: texto digitado ────────────────────────────────────────────────────
 // Mesmas classes na animação e nas cópias invisíveis, para medirem igual
-const HERO_TYPING_CLASS = "text-[50px] font-bold tracking-[-0.02em]";
+const HERO_TYPING_CLASS =
+  "font-display text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl font-bold tracking-[-0.03em]";
 
 const HERO_WORDS = ["Inteligência", "Estratégia", "Rosa choque por resultados"];
 // Palavra → classes do texto e do cursor enquanto ela está sendo digitada/exibida
@@ -35,7 +48,10 @@ const heroCursorClass = (text: string) => {
   return word ? HERO_HIGHLIGHTS[word].cursor : undefined;
 };
 
+// Espaço entre a borda direita do logo no grid e o texto do hero
+const LOGO_TEXT_GAP = 48;
 
+// ─── Conteúdo ────────────────────────────────────────────────────────────────
 const diferenciais = [
   { icon: Users, title: "Equipe Técnica Qualificada", desc: "Membros selecionados com rigor, capacitados para entregar soluções de alto nível." },
   { icon: GraduationCap, title: "Supervisão de Professores", desc: "Projetos orientados por especialistas com experiência acadêmica e de mercado." },
@@ -43,28 +59,35 @@ const diferenciais = [
   { icon: Zap, title: "Foco em Resultado", desc: "Compromisso com eficiência, prazo e impacto real no seu negócio." },
 ];
 
-const areas = [
-  { icon: Code, title: "Desenvolvimento de Software", desc: "Aplicações web, mobile e sistemas sob medida para otimizar operações." },
-  { icon: Cpu, title: "Automação e Processos", desc: "Automação com microcontroladores e de processos para maximizar produtividade." },
-  { icon: Settings, title: "Modelagem e Prototipação 3D", desc: "Modelamos e realizamos impressões 3D sob demanda. Soluções tecnológicas personalizadas." },
-  { icon: BarChart3, title: "Sites e Landing Pages", desc: "Desenvolvemos sites e landing pages profissionais para impulsionar sua presença digital." },
-];
+// Fundo decorativo dos cards do bento: só gradientes CSS (sem imagens, sem JS)
+const bentoBg = (pos: string) => (
+  <div
+    aria-hidden
+    className="absolute inset-0 opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+    style={{ background: `radial-gradient(circle at ${pos}, hsl(330 90% 55% / 0.18), transparent 60%)` }}
+  />
+);
 
-const projetos = [
-  { title: "ERP para Empresas Juniores e Pequenos Negócios", problema: "Necessidade de otimização de processos e gestão de informações.", solucao: "Sistema integrado para automação de processos.", resultado: "Engajamento da equipe e controle de processos. Tudo em um lugar só", msgDeContato: "Quero saber mais sobre o ERP!" },
-  { title: "Seu Cartão de Visitas em um Chaveiro NFC", problema: "Cartões de visita tradicionais são facilmente perdidos e raramente geram interação.", solucao: "Chaveiros 3D personalizados com NFC que compartilham contatos, links e redes sociais com apenas um toque.", resultado: "Mais praticidade, maior impacto visual e networking moderno que aumenta as chances de conexão e lembrança da marca.", msgDeContato: "Quero saber mais sobre o Chaveiro NFC!" },
-  { title: "Atendimento Inteligente no WhatsApp", problema: "Clientes aguardam resposta e atendimentos se perdem.", solucao: "Automação inteligente para WhatsApp com respostas rápidas e organização automática.", resultado: "Mais agilidade, melhor experiência para o cliente e aumento nas conversões.", msgDeContato: "Quero saber mais sobre o Atendimento no WhatsApp!" },
+const areas = [
+  { Icon: Code, name: "Desenvolvimento de Software", description: "Aplicações web, mobile e sistemas sob medida para otimizar operações.", className: "lg:col-span-2", background: bentoBg("90% 10%") },
+  { Icon: Cpu, name: "Automação e Processos", description: "Automação com microcontroladores e de processos para maximizar produtividade.", className: "lg:col-span-1", background: bentoBg("10% 10%") },
+  { Icon: Settings, name: "Modelagem e Prototipação 3D", description: "Modelamos e realizamos impressões 3D sob demanda. Soluções tecnológicas personalizadas.", className: "lg:col-span-1", background: bentoBg("90% 90%") },
+  { Icon: BarChart3, name: "Sites e Landing Pages", description: "Desenvolvemos sites e landing pages profissionais para impulsionar sua presença digital.", className: "lg:col-span-2", background: bentoBg("10% 90%") },
 ];
 
 const depoimentos = [
-  { nome: "Núcleo das empresas juniores de Londrina", cargo: "NEJLON", texto: "Atendimento excelente, tiveram muita paciência durante todo o processo de decisão final do produto." },
-  { nome: "Núcleo das empresas juniores de Londrina", cargo: "NEJLON", texto: "Parabéns gente, arrasaram demais, tanto no atendimento, tanto na qualidade do produto, me senti segura durante todo processo, mesmo tendo aquele problema das argolas, vocês resolveram na hora, não sei como vocês tinham isso no evento, mas deu tudo certo, obrigada por tudo!" },
+  { nome: "Núcleo das Empresas Júniores de Londrina", cargo: "NEJLON", texto: "Atendimento excelente, tiveram muita paciência durante todo o processo de decisão final do produto." },
+  { nome: "Núcleo das Empresas Júniores de Londrina", cargo: "NEJLON", texto: "Parabéns gente, arrasaram demais, tanto no atendimento, tanto na qualidade do produto, me senti segura durante todo processo, mesmo tendo aquele problema das argolas, vocês resolveram na hora, não sei como vocês tinham isso no evento, mas deu tudo certo, obrigada por tudo!" },
   { nome: "Leonardo Monteiro da Silva", cargo: "Fundador, Arcseed", texto: "Ótimo atendimento." },
 ];
 
-// Espaço entre a borda direita do logo no grid e o texto do hero
-const LOGO_TEXT_GAP = 48;
+const SHIMMER_PROPS = {
+  background: "linear-gradient(135deg, hsl(330 90% 55%), hsl(320 80% 45%))",
+  shimmerColor: "#ffd1ea",
+  className: "h-12 px-7 text-base font-semibold shadow-[0_8px_30px_-6px_hsl(330_90%_55%/0.6)]",
+};
 
+// ─── Página ──────────────────────────────────────────────────────────────────
 const Index = () => {
   const isMobile = useIsMobile();
   const [logoBounds, setLogoBounds] = useState<ImageBounds | null>(null);
@@ -75,264 +98,234 @@ const Index = () => {
     );
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-
-      {/* Hero */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-background via-background/80 to-background" />
-        </div> */}
- 
-        <div className="mx-auto relative z-10 flex h-screen w-[100vw] items-center">
-          <FlickeringGrid
-          className="absolute inset-0 z-0 size-full"
+    <>
+      {/* ── Hero ── */}
+      <section className="relative flex min-h-svh items-center overflow-hidden">
+        <FlickeringGrid
+          className="absolute inset-0 z-0 size-full [mask-image:linear-gradient(to_bottom,#000_70%,transparent)]"
           squareSize={4}
           gridGap={6}
           color="rgb(244, 37, 140)"
-          maxOpacity={window.innerWidth > 768 ? 0.7 : 0.4}
+          maxOpacity={isMobile ? 0.35 : 0.7}
           flickerChance={0.1}
-          imageSrc={isMobile ? undefined : pantherLogo}
-          imageScale={0.6}
+          imageSrc={isMobile ? undefined : LOGO_SRC}
+          imageScale={0.7}
           imageAlign="left"
           imageOffset={{ x: 5, y: 0 }}
-          onImageBounds={handleLogoBounds}/>
-          <div
-            className="max-w-4xl ml-auto space-y-8 text-start z-10 px-[5%] md:px-0"
-            style={logoBounds && !isMobile ? { marginLeft: logoBounds.x + logoBounds.width + LOGO_TEXT_GAP } : undefined}
-          >
-            {/* Todas as palavras ficam empilhadas na mesma célula do grid: as cópias invisíveis
-                fixam a altura na da palavra mais alta, e a animação, alinhada embaixo (self-end),
-                cresce para cima em vez de empurrar o conteúdo abaixo */}
-            <div className="grid">
-              {HERO_WORDS.map((word) => (
-                <span
-                  key={word}
-                  aria-hidden
-                  className={`invisible col-start-1 row-start-1 ${HERO_TYPING_CLASS}`}
-                >
-                  {word}_
-                </span>
-              ))}
-              <TypingAnimation
-                words={HERO_WORDS}
-                renderText={renderHeroText}
-                cursorClassName={heroCursorClass}
-                blinkCursor={true}
-                pauseDelay={2000}
-                cursorStyle="underscore"
-                loop
-                typeSpeed={50}
-                className={`col-start-1 row-start-1 self-end ${HERO_TYPING_CLASS}`}
-              />
-            </div>
-            {/* <h1
-              className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight tracking-tight"
-            >
-              Inteligência, Estratégia e {" "}
-              <span className="text-gradient">Rosa Choque Por Resultados</span>
-            </h1> */}
+          onImageBounds={handleLogoBounds}
+        />
 
-            {/* Celular: cartão arredondado com sombra leve · md+: texto normal */}
+        <div
+          className="relative z-10 ml-auto w-full max-w-4xl space-y-7 px-5 pt-24 pb-16 md:px-0 md:pr-8"
+          style={logoBounds && !isMobile ? { marginLeft: logoBounds.x + logoBounds.width + LOGO_TEXT_GAP } : undefined}
+        >
+          {/* <BlurFade delay={0.05}>
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-background/60 px-3 py-1 backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              <AnimatedShinyText className="text-xs font-medium sm:text-sm">
+                Empresa Júnior · Engenharia de Computação · UTFPR
+              </AnimatedShinyText>
+            </span>
+          </BlurFade> */}
+
+          {/* Todas as palavras ficam empilhadas na mesma célula do grid: as cópias invisíveis
+              fixam a altura na da palavra mais alta, e a animação, alinhada embaixo (self-end),
+              cresce para cima em vez de empurrar o conteúdo abaixo */}
+          <h1 className="grid">
+            <span className="sr-only">Inteligência, Estratégia e Rosa choque por resultados</span>
+            {HERO_WORDS.map((word) => (
+              <span key={word} aria-hidden className={`invisible col-start-1 row-start-1 ${HERO_TYPING_CLASS}`}>
+                {word}_
+              </span>
+            ))}
+            <TypingAnimation
+              aria-hidden
+              words={HERO_WORDS}
+              renderText={renderHeroText}
+              cursorClassName={heroCursorClass}
+              blinkCursor
+              pauseDelay={2000}
+              cursorStyle="underscore"
+              loop
+              typeSpeed={50}
+              startOnView={false}
+              className={`col-start-1 row-start-1 self-end ${HERO_TYPING_CLASS}`}
+            />
+          </h1>
+
+          {/* Celular: cartão arredondado com sombra leve · md+: texto normal */}
+          <BlurFade delay={0.15}>
             <p
-              className="text-lg md:text-xl text-muted-foreground max-w-2xl
+              className="max-w-2xl text-lg text-muted-foreground md:text-xl
                 rounded-2xl bg-card p-4 shadow-md ring-1 ring-border/50
                 md:rounded-none md:bg-transparent md:p-0 md:shadow-none md:ring-0"
             >
               A Therion conecta conhecimento técnico à aplicação prática para transformar empresas.
             </p>
+          </BlurFade>
 
-            <div
-              className="flex flex-col sm:flex-row gap-4"
-            >
-              <Button variant="hero" size="lg" asChild>
-                <a href={`https://wa.me/${NumeroComercial}`}  target="_blank" rel="noopener noreferrer" className="gap-2">
-                  Solicitar Proposta
-                </a>
-              </Button>
-              <Button variant="hero-soft" size="lg" asChild>
-                <a href="#sobre">Conheça a Therion</a>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Institucional */}
-      <section id="sobre" className="py-24 bg-muted/50">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp}
-            className="max-w-3xl mx-auto text-center space-y-6"
-          >
-            <span className="text-primary font-display font-semibold text-sm uppercase tracking-widest">Quem Somos</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold">
-              Uma empresa júnior que entrega como{" "}
-              <span className="text-gradient">empresa sênior</span>
-            </h2>
-            <p className="text-muted-foreground text-lg leading-relaxed">
-           Somos a Therion, a Empresa Júnior de Engenharia de Computação da UTFPR Apucarana. 
-           Alunos com atitude, criatividade e sede por inovação. Sem fins lucrativos, com foco total em resultados — porque acreditamos que aprender fazendo transforma carreiras e impulsiona o mercado.
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Diferenciais */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-center mb-16">
-            <span className="text-primary font-display font-semibold text-sm uppercase tracking-widest">Por que a Therion</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-3">Nossos Diferenciais</h2>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {diferenciais.map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i + 1} variants={fadeUp}
-                className="group bg-card rounded-xl p-8 shadow-card hover:shadow-card-hover transition-all duration-300 border border-border hover:border-primary/30"
-              >
-                <div className="w-12 h-12 rounded-lg bg-secondary flex items-center justify-center mb-5 group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
-                  <item.icon size={24} />
-                </div>
-                <h3 className="font-display font-semibold text-lg mb-2">{item.title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">{item.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Áreas de Atuação */}
-      <section className="py-24 bg-muted/50">
-        <div className="container mx-auto px-4">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-center mb-16">
-            <span className="text-primary font-display font-semibold text-sm uppercase tracking-widest">O que fazemos</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-3">Áreas de Atuação</h2>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            {areas.map((area, i) => (
-              <motion.div
-                key={area.title}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i + 1} variants={fadeUp}
-                className="group flex gap-5 bg-card rounded-xl p-8 shadow-card hover:shadow-card-hover transition-all duration-300 border border-border hover:border-primary/30"
-              >
-                <div className="w-14 h-14 shrink-0 rounded-lg bg-gradient-primary flex items-center justify-center text-primary-foreground">
-                  <area.icon size={28} />
-                </div>
-                <div>
-                  <h3 className="font-display font-semibold text-lg mb-1">{area.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{area.desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-          <div className="text-center mt-12">
-            <Button variant="hero" size="lg" asChild>
-              <a href="/servicos" className="gap-2">
-                Saiba Mais <ArrowRight size={18} />
-              </a>
+          <BlurFade delay={0.25} className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <ShimmerButton href={whatsappUrl()} target="_blank" rel="noopener noreferrer" {...SHIMMER_PROPS}>
+              Solicitar Proposta <ArrowRight size={18} className="ml-2" />
+            </ShimmerButton>
+            <Button variant="hero-soft" size="lg" className="h-12 rounded-full px-7" asChild>
+              <a href="#sobre">Conheça a Therion</a>
             </Button>
-          </div>
+          </BlurFade>
         </div>
       </section>
 
-      {/* Projetos */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-center mb-16">
-            <span className="text-primary font-display font-semibold text-sm uppercase tracking-widest">Resultados</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-3">Produtos que Impulsionam seu Negócio</h2>
-          </motion.div>
+      {/* ── Quem somos + números ── */}
+      <Section id="sobre" className="scroll-mt-24">
+        <SectionHeading
+          eyebrow="Quem Somos"
+          title={<>Uma empresa júnior que entrega como <span className="text-gradient">empresa sênior</span></>}
+          description="Somos a Therion, a Empresa Júnior de Engenharia de Computação da UTFPR Apucarana. Alunos com atitude, criatividade e sede por inovação. Sem fins lucrativos, com foco total em resultados — porque acreditamos que aprender fazendo transforma carreiras e impulsiona o mercado."
+        />
+        <BlurFade inView delay={0.1} className="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
+          {STATS.map((s) => (
+            <div key={s.label} className="bg-card px-4 py-7 text-center">
+              <div className="font-display text-4xl font-bold md:text-5xl">
+                <NumberTicker value={s.value} className="text-foreground" />
+                <span className="text-primary">{s.suffix}</span>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground md:text-sm">{s.label}</p>
+            </div>
+          ))}
+        </BlurFade>
+      </Section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {projetos.map((p, i) => (
-              <motion.div
-                key={p.title}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i + 1} variants={fadeUp}
-                className="bg-card rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 border border-border group"
-              >
-                <div className="h-2 bg-gradient-primary" />
-                <div className="p-8 space-y-4">
-                  <h3 className="font-display font-semibold text-lg">{p.title}</h3>
-                  <div className="space-y-2 text-sm">
-                    <p><span className="font-semibold text-foreground">Problema:</span> <span className="text-muted-foreground">{p.problema}</span></p>
-                    <p><span className="font-semibold text-foreground">Solução:</span> <span className="text-muted-foreground">{p.solucao}</span></p>
-                    <p><span className="font-semibold text-primary">Resultado:</span> <span className="text-muted-foreground">{p.resultado}</span></p>
+      {/* ── Diferenciais ── */}
+      <Section className="relative">
+        <SectionHeading eyebrow="Por que a Therion" title="Nossos Diferenciais" />
+        <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {diferenciais.map((item, i) => (
+            <BlurFade key={item.title} inView delay={0.05 * i} className="h-full">
+              <MagicCard className="h-full rounded-2xl">
+                <div className="p-7">
+                  <div className="mb-5 grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <item.icon size={22} />
                   </div>
-                  <Button onClick={() => window.open(`https://wa.me/${NumeroComercial}/?text=${p.msgDeContato}`, '_blank')} variant="ghost" size="sm" className="bg-transparent p-0 hover:bg-transparent hover:text-primary group-hover:text-primary transition-colors gap-1">
-                    Entre Em Contato <ChevronRight size={16} />
-                  </Button>
+                  <h3 className="mb-2 font-display text-lg font-semibold">{item.title}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{item.desc}</p>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              </MagicCard>
+            </BlurFade>
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* Depoimentos */}
-      <section className="py-24 bg-muted/50">
-        <div className="container mx-auto px-4">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-center mb-16">
-            <span className="text-primary font-display font-semibold text-sm uppercase tracking-widest">Depoimentos</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-3">O que dizem sobre nós</h2>
-          </motion.div>
+      {/* ── Áreas de atuação (Bento) ── */}
+      <Section>
+        <SectionHeading eyebrow="O que fazemos" title="Áreas de Atuação" />
+        <BlurFade inView delay={0.1}>
+          <BentoGrid className="mx-auto mt-14 max-w-5xl lg:grid-cols-3">
+            {areas.map((a) => (
+              <BentoCard key={a.name} {...a} href="/servicos" cta="Ver serviços" />
+            ))}
+          </BentoGrid>
+        </BlurFade>
+      </Section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* ── Produtos ── */}
+      <Section>
+        <SectionHeading eyebrow="Resultados" title="Produtos que Impulsionam seu Negócio" />
+        <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {PRODUTOS.map((p, i) => (
+            <BlurFade key={p.title} inView delay={0.06 * i} className="h-full">
+              <MagicCard className="h-full rounded-2xl">
+                <div className="flex h-full flex-col">
+                  <div className="aspect-[16/10] overflow-hidden rounded-t-2xl bg-muted">
+                    <img
+                      src={p.media}
+                      alt={p.title}
+                      width={p.mediaWidth}
+                      height={p.mediaHeight}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col gap-4 p-6">
+                    <span className="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">{p.categoria}</span>
+                    <h3 className="font-display text-lg font-semibold">{p.title}</h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      <span className="font-medium text-foreground">Resultado: </span>{p.resultado}
+                    </p>
+                    <a
+                      href={whatsappUrl(p.msgDeContato)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline underline-offset-4"
+                    >
+                      Entre em contato <ChevronRight size={16} />
+                    </a>
+                  </div>
+                </div>
+              </MagicCard>
+            </BlurFade>
+          ))}
+        </div>
+        <div className="mt-10 text-center">
+          <Button variant="hero-soft" size="lg" className="rounded-full" asChild>
+            <Link to="/produtos">Ver todos os produtos <ArrowRight size={18} className="ml-1" /></Link>
+          </Button>
+        </div>
+      </Section>
+
+      {/* ── Depoimentos (Marquee: só CSS, pausa no hover) ── */}
+      <section className="content-auto py-20 md:py-28">
+        <div className="container">
+          <SectionHeading eyebrow="Depoimentos" title="O que dizem sobre nós" />
+        </div>
+        <div className="relative mt-14">
+          <Marquee pauseOnHover className="[--duration:45s] [--gap:1.25rem]">
             {depoimentos.map((d, i) => (
-              <motion.div
-                key={d.nome}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i + 1} variants={fadeUp}
-                className="bg-card rounded-xl p-8 shadow-card border border-border relative"
-              >
-                <Quote className="text-primary/20 absolute top-6 right-6" size={40} />
-                <p className="text-muted-foreground leading-relaxed mb-6 italic">"{d.texto}"</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
+              <figure key={i} className="relative w-[19rem] shrink-0 rounded-2xl border border-border bg-card p-6 sm:w-[24rem] flex flex-col justify-between">
+                <Quote className="absolute right-5 top-5 text-primary/20" size={32} />
+                <blockquote className="mb-5 text-sm leading-relaxed text-muted-foreground">"{d.texto}"</blockquote>
+                <figcaption className="flex items-center gap-3">
+                  <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-primary text-sm font-bold text-primary-foreground">
                     {d.nome.charAt(0)}
                   </div>
                   <div>
-                    <p className="font-display font-semibold text-sm">{d.nome}</p>
-                    <p className="text-muted-foreground text-xs">{d.cargo}</p>
+                    <p className="text-sm font-semibold">{d.nome}</p>
+                    <p className="text-xs text-muted-foreground">{d.cargo}</p>
                   </div>
-                </div>
-              </motion.div>
+                </figcaption>
+              </figure>
             ))}
-          </div>
+          </Marquee>
+          {/* esmaece as bordas */}
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background md:w-40" />
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background md:w-40" />
         </div>
       </section>
 
-      {/* CTA Final */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp}
-            className="bg-gradient-primary rounded-2xl p-12 md:p-20 text-center text-primary-foreground relative overflow-hidden"
-          >
-            <div className="absolute inset-0 opacity-10">
-              <img src={pantherLogo} alt="" className="h-auto w-64 mx-auto mt-8 brightness-0 invert" />
-            </div>
-            <div className="relative z-10 space-y-6">
-              <h2 className="font-display text-3xl md:text-5xl font-bold">
-                Pronto para levar sua empresa ao próximo nível?
+      {/* ── CTA final ── */}
+      <Section className="pb-28 md:pb-36">
+        <BlurFade inView>
+          <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-16 text-center md:px-16 md:py-24">
+            <ShineBorder borderWidth={1.5} duration={12} shineColor={["#f4258c", "#ff7ac0", "#b0127a"]} />
+            <DotPattern width={18} height={18} className="text-primary/20 mask-radial-fade" />
+            <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" />
+            <div className="relative space-y-6">
+              <h2 className="mx-auto max-w-3xl font-display text-3xl font-bold tracking-tight text-balance md:text-5xl">
+                Pronto para levar sua empresa ao <span className="text-gradient">próximo nível?</span>
               </h2>
-              <p className="text-primary-foreground/80 text-lg max-w-xl mx-auto">
+              <p className="mx-auto max-w-xl text-lg text-muted-foreground">
                 Fale com nossa equipe e descubra como a Therion pode transformar seus desafios em resultados concretos.
               </p>
-              <Button variant="hero-outline" size="lg" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary" asChild>
-                <a href={`https://wa.me/${NumeroComercial}`} target="_blank" rel="noopener noreferrer" className="gap-2">
-                  Solicitar Proposta
-                </a>
-              </Button>
+              <div className="flex justify-center pt-2">
+                <ShimmerButton href={whatsappUrl()} target="_blank" rel="noopener noreferrer" {...SHIMMER_PROPS}>
+                  Solicitar Proposta <ArrowRight size={18} className="ml-2" />
+                </ShimmerButton>
+              </div>
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <Footer />
-    </div>
+          </div>
+        </BlurFade>
+      </Section>
+    </>
   );
 };
 

@@ -1,152 +1,130 @@
-import { motion } from "framer-motion";
-import { Target, Eye, Heart, Building, Users, Award } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import pantherLogo from "/panteraOK.png";
-import { fadeUp } from "@/lib/animations";
+import { Award, Building, Eye, Heart, Target, Users } from "lucide-react";
+import { BlurFade } from "@/components/ui/blur-fade";
+import { MagicCard } from "@/components/ui/magic-card";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import { PageHero } from "@/components/layout/PageHero";
+import { Section } from "@/components/layout/Section";
+import { SectionHeading } from "@/components/layout/SectionHeading";
+import { STATS } from "@/data/produtos";
 
-const valores = [
+const pilares = [
   { icon: Target, title: "Excelência", desc: "Busca incansável por qualidade em cada entrega." },
   { icon: Users, title: "Colaboração", desc: "Trabalho em equipe e troca de conhecimento." },
   { icon: Award, title: "Inovação", desc: "Pensar fora da caixa para gerar soluções únicas." },
   { icon: Heart, title: "Compromisso", desc: "Responsabilidade com prazos, resultados e comunidade." },
 ];
 
-const Sobre = () => {
-  return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+const mvv = [
+  { icon: Target, title: "Missão", text: "Promover o desenvolvimento de soluções tecnológicas que gerem valor para clientes e aprendizado prático para os membros." },
+  { icon: Eye, title: "Visão", text: "Ser reconhecida como uma empresa júnior referência em inovação, qualidade e impacto social na área de tecnologia." },
+  {
+    icon: Building,
+    title: "Valores",
+    text: (
+      <>
+        Atuamos com proatividade, colaboração e espírito de equipe, sempre pautados pela ética, responsabilidade, inovação e{" "}
+        <span className="font-semibold text-primary">Rosa Choque Por Resultados</span>
+      </>
+    ),
+  },
+];
 
-      {/* Hero */}
-      <section className="pt-32 pb-20 bg-muted/50">
-        <div className="container mx-auto px-4 text-center max-w-3xl">
-          <motion.span initial="hidden" animate="visible" custom={0} variants={fadeUp} className="text-primary font-display font-semibold text-sm uppercase tracking-widest">
-            Sobre Nós
-          </motion.span>
-          <motion.h1 initial="hidden" animate="visible" custom={1} variants={fadeUp} className="font-display text-4xl md:text-5xl font-bold mt-4 mb-6">
-            A história por trás da <span className="text-gradient">Therion</span>
-          </motion.h1>
-          <motion.p initial="hidden" animate="visible" custom={2} variants={fadeUp} className="text-muted-foreground text-lg leading-relaxed">
-            Nascemos da convicção de que estudantes podem entregar soluções de mercado com a qualidade de profissionais seniores — e o fazemos todos os dias.
-          </motion.p>
-        </div>
-      </section>
+const Sobre = () => (
+  <>
+    <PageHero
+      eyebrow="Sobre Nós"
+      title={<>A história por trás da <span className="text-gradient">Therion</span></>}
+      description="Nascemos da convicção de que estudantes podem entregar soluções de mercado com a qualidade de profissionais seniores — e o fazemos todos os dias."
+    />
 
-      {/* História */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center max-w-5xl mx-auto">
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp}>
-              <div className="relative">
-                <div className="w-full aspect-square rounded-2xl bg-gradient-primary flex items-center justify-center">
-                  <img src={pantherLogo} alt="Therion Panther" className="w-3/5 " />
+    {/* ── Trajetória ── */}
+    <Section className="pt-4 md:pt-8">
+      <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-14 md:grid-cols-2">
+        <BlurFade inView direction="right">
+          <div className="relative">
+            <div className="relative grid aspect-square place-items-center overflow-hidden rounded-3xl border border-border bg-card">
+              <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,hsl(330_90%_55%/0.35),transparent_65%)]" />
+              <img src="/img/pantera.webp" alt="Pantera, mascote da Therion" width={500} height={500} loading="lazy" decoding="async" className="relative w-3/5" />
+            </div>
+            <div className="absolute -bottom-5 -right-3 rounded-2xl border border-border bg-background/80 px-5 py-4 text-center shadow-xl backdrop-blur md:-right-5">
+              <span className="font-display text-3xl font-bold text-primary">3+</span>
+              <p className="text-xs text-muted-foreground">Anos de atuação</p>
+            </div>
+          </div>
+        </BlurFade>
+
+        <BlurFade inView delay={0.1} className="space-y-5">
+          <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Nossa Trajetória</h2>
+          <p className="leading-relaxed text-muted-foreground">
+            A Therion é a Empresa Júnior de Engenharia de Computação da UTFPR - Câmpus Apucarana. Fundada por alunos motivados a transformar conhecimento acadêmico em soluções reais de tecnologia, a Therion surgiu como um espaço de aprendizado prático e empreendedorismo. Desde sua criação, a empresa tem se destacado em projetos de desenvolvimento web, automação, consultoria e projetos de Modelagem 3D.
+          </p>
+          <p className="leading-relaxed text-muted-foreground">
+            Como empresa júnior, operamos sob a supervisão de professores especialistas e seguimos metodologias consolidadas do mercado, garantindo qualidade técnica em cada projeto.
+          </p>
+          <p className="leading-relaxed text-muted-foreground">
+            Nosso nome vem da força e inteligência da pantera — e é exatamente isso que representamos: agilidade, visão estratégica e execução precisa.
+          </p>
+        </BlurFade>
+      </div>
+    </Section>
+
+    {/* ── Missão, Visão, Valores ── */}
+    <Section>
+      <SectionHeading eyebrow="Propósito" title="Missão, Visão e Valores" />
+      <div className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+        {mvv.map((item, i) => (
+          <BlurFade key={item.title} inView delay={0.06 * i} className="h-full">
+            <MagicCard className="h-full rounded-2xl">
+              <div className="space-y-4 p-8 text-center">
+                <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-gradient-primary text-primary-foreground">
+                  <item.icon size={26} />
                 </div>
-                <div className="absolute -bottom-4 -right-4 w-32 h-32 rounded-xl bg-secondary border border-border flex items-center justify-center">
-                  <div className="text-center">
-                    <span className="font-display text-3xl font-bold text-primary">3+</span>
-                    <p className="text-xs text-muted-foreground">Anos de atuação</p>
-                  </div>
-                </div>
+                <h3 className="font-display text-xl font-semibold">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{item.text}</p>
               </div>
-            </motion.div>
+            </MagicCard>
+          </BlurFade>
+        ))}
+      </div>
+    </Section>
 
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="space-y-6">
-              <h2 className="font-display text-3xl font-bold">Nossa Trajetória</h2>
-              <p className="text-muted-foreground leading-relaxed">
-                A Therion é a Empresa Júnior de Engenharia de Computação da UTFPR - Câmpus Apucarana. Fundada por alunos motivados a transformar conhecimento acadêmico em soluções reais de tecnologia, a Therion surgiu como um espaço de aprendizado prático e empreendedorismo. Desde sua criação, a empresa tem se destacado em projetos de desenvolvimento web, automação, consultoria e projetos de Modelagem 3D.
-              </p>
-              <p className="text-muted-foreground leading-relaxed">
-                Como empresa júnior, operamos sob a supervisão de professores especialistas e seguimos metodologias consolidadas do mercado, garantindo qualidade técnica em cada projeto.
-              </p>
-              <p className="text-muted-foreground leading-relaxed">
-                Nosso nome vem da força e inteligência da pantera — e é exatamente isso que representamos: agilidade, visão estratégica e execução precisa.
-              </p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
+    {/* ── Pilares ── */}
+    <Section>
+      <SectionHeading eyebrow="Nossos Pilares" title="O que nos move" />
+      <div className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {pilares.map((v, i) => (
+          <BlurFade key={v.title} inView delay={0.05 * i}>
+            <div className="h-full space-y-3 rounded-2xl border border-border/60 p-6 text-center transition-colors hover:border-primary/30">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary">
+                <v.icon size={24} />
+              </div>
+              <h3 className="font-display font-semibold">{v.title}</h3>
+              <p className="text-sm text-muted-foreground">{v.desc}</p>
+            </div>
+          </BlurFade>
+        ))}
+      </div>
+    </Section>
 
-      {/* Missão, Visão */}
-      <section className="py-24 bg-muted/50">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {[
-              { icon: Target, title: "Missão", text: "Promover o desenvolvimento de soluções tecnológicas que gerem valor para clientes e aprendizado prático para os membros." },
-              { icon: Eye, title: "Visão", text: "Ser reconhecida como uma empresa júnior referência em inovação, qualidade e impacto social na área de tecnologia." },
-              {
-                icon: Building,
-                title: "Valores",
-                text: (
-                  <>
-                    Atuamos com proatividade, colaboração e espírito de equipe, sempre pautados pela ética, responsabilidade, inovação e{" "}
-                    <span className="text-primary font-semibold">Rosa Choque Por Resultados</span>
-                  </>
-                ),
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i} variants={fadeUp}
-                className="bg-card rounded-xl p-8 shadow-card border border-border text-center space-y-4"
-              >
-                <div className="w-14 h-14 mx-auto rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground">
-                  <item.icon size={28} />
+    {/* ── Impacto ── */}
+    <Section className="pb-28 md:pb-36">
+      <BlurFade inView>
+        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-gradient-primary px-6 py-14 md:py-16">
+          <div className="grid grid-cols-2 gap-8 text-center text-primary-foreground md:grid-cols-4">
+            {STATS.map((s) => (
+              <div key={s.label}>
+                <div className="font-display text-4xl font-bold md:text-5xl">
+                  <NumberTicker value={s.value} className="text-primary-foreground" />
+                  {s.suffix}
                 </div>
-                <h3 className="font-display font-semibold text-xl">{item.title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">{item.text}</p>
-              </motion.div>
+                <p className="mt-2 text-sm text-primary-foreground/80">{s.label}</p>
+              </div>
             ))}
           </div>
         </div>
-      </section>
-
-      {/* Valores */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-center mb-16">
-            <span className="text-primary font-display font-semibold text-lg uppercase tracking-widest">Nossos Pilares</span>
-          </motion.div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
-            {valores.map((v, i) => (
-              <motion.div
-                key={v.title}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i + 1} variants={fadeUp}
-                className="text-center space-y-3 p-6"
-              >
-                <div className="w-14 h-14 mx-auto rounded-xl bg-secondary flex items-center justify-center text-primary">
-                  <v.icon size={28} />
-                </div>
-                <h3 className="font-display font-semibold">{v.title}</h3>
-                <p className="text-muted-foreground text-sm">{v.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Impacto */}
-      <section className="py-24 bg-gradient-primary">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-primary-foreground max-w-4xl mx-auto">
-            {[
-              { num: "30+", label: "Projetos Entregues" },
-              { num: "30+", label: "Clientes Atendidos" },
-              { num: "20+", label: "Prêmios e Reconhecimentos" },
-              { num: "3+", label: "Anos de Atuação" },
-            ].map((stat, i) => (
-              <motion.div key={stat.label} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i} variants={fadeUp}>
-                <span className="font-display text-4xl md:text-5xl font-bold">{stat.num}</span>
-                <p className="text-primary-foreground/80 text-sm mt-2">{stat.label}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <Footer />
-    </div>
-  );
-};
+      </BlurFade>
+    </Section>
+  </>
+);
 
 export default Sobre;

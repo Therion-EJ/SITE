@@ -38,6 +38,10 @@ interface FlickeringGridProps extends React.HTMLAttributes<HTMLDivElement> {
   logoMinOpacity?: number
   /** Opacidade máxima das células fora do logo, relativa a maxOpacity. Padrão 0.25 */
   backgroundOpacity?: number
+  /** Quadros por segundo da animação. O piscar não precisa de 60fps. Padrão 30 */
+  fps?: number
+  /** Teto do devicePixelRatio: em telas 3x o canvas teria 9x os pixels. Padrão 2 */
+  maxDpr?: number
 }
 
 export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
@@ -59,6 +63,8 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
   invertImage = false,
   logoMinOpacity = 0.6,
   backgroundOpacity = 0.25,
+  fps = 30,
+  maxDpr = 2,
   ...props
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -148,14 +154,14 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
       ctx.fillStyle = color
       ctx.fillRect(0, 0, 1, 1)
       const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
-      return `rgba(${r}, ${g}, ${b},`
+      return `rgb(${r}, ${g}, ${b})`
     }
     return toRGBA(color)
   }, [color])
 
   const setupCanvas = useCallback(
     (canvas: HTMLCanvasElement, width: number, height: number) => {
-      const dpr = window.devicePixelRatio || 1
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       canvas.width = width * dpr
       canvas.height = height * dpr
       canvas.style.width = `${width}px`
@@ -171,7 +177,7 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
 
       return { cols, rows, squares, dpr, mask }
     },
-    [squareSize, gridGap, maxOpacity, buildMask, randomOpacity]
+    [squareSize, gridGap, maxOpacity, buildMask, randomOpacity, maxDpr]
   )
 
   const updateSquares = useCallback(
@@ -196,21 +202,21 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
       dpr: number
     ) => {
       ctx.clearRect(0, 0, width, height)
-      ctx.fillStyle = "transparent"
-      ctx.fillRect(0, 0, width, height)
-
+      // Cor fixa + globalAlpha por célula: evita montar e interpretar uma
+      // string rgba() para cada quadrado em cada quadro
+      ctx.fillStyle = memoizedColor
+      const step = (squareSize + gridGap) * dpr
+      const size = squareSize * dpr
       for (let i = 0; i < cols; i++) {
+        const x = i * step
         for (let j = 0; j < rows; j++) {
           const opacity = squares[i * rows + j]
-          ctx.fillStyle = `${memoizedColor}${opacity})`
-          ctx.fillRect(
-            i * (squareSize + gridGap) * dpr,
-            j * (squareSize + gridGap) * dpr,
-            squareSize * dpr,
-            squareSize * dpr
-          )
+          if (opacity < 0.01) continue
+          ctx.globalAlpha = opacity
+          ctx.fillRect(x, j * step, size, size)
         }
       }
+      ctx.globalAlpha = 1
     },
     [memoizedColor, squareSize, gridGap]
   )
@@ -234,14 +240,21 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
 
       updateCanvasSize()
 
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      const frameInterval = 1000 / fps
       let lastTime = 0
       const animate = (time: number) => {
         if (!isInView || !gridParams) return
 
-        const deltaTime = (time - lastTime) / 1000
+        // Limita o FPS: pula quadros até passar o intervalo
+        if (lastTime && time - lastTime < frameInterval) {
+          animationFrameId = requestAnimationFrame(animate)
+          return
+        }
+        const deltaTime = lastTime ? (time - lastTime) / 1000 : 0
         lastTime = time
 
-        updateSquares(gridParams.squares, deltaTime, gridParams.mask)
+        if (!reduceMotion) updateSquares(gridParams.squares, deltaTime, gridParams.mask)
         drawGrid(
           ctx,
           canvas.width,
@@ -251,11 +264,14 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
           gridParams.squares,
           gridParams.dpr
         )
-        animationFrameId = requestAnimationFrame(animate)
+        // Movimento reduzido: desenha uma vez (o logo continua visível) e para
+        if (!reduceMotion) animationFrameId = requestAnimationFrame(animate)
       }
 
       resizeObserver = new ResizeObserver(() => {
         updateCanvasSize()
+        // após um resize o canvas é limpo: redesenha já, mesmo com movimento reduzido
+        if (reduceMotion && isInView) animationFrameId = requestAnimationFrame(animate)
       })
       resizeObserver.observe(container)
 
@@ -283,7 +299,7 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
         intersectionObserver.disconnect()
       }
     }
-  }, [setupCanvas, updateSquares, drawGrid, width, height, isInView])
+  }, [setupCanvas, updateSquares, drawGrid, width, height, isInView, fps])
 
   return (
     <div

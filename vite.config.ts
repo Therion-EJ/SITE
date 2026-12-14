@@ -18,6 +18,17 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // React em chunk próprio: muda pouco, então fica em cache entre deploys.
+        // (o Motion não entra aqui: forçar um chunk juntaria o `domAnimation` ao bundle inicial)
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
