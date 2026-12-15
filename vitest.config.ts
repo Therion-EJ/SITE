@@ -1,14 +1,12 @@
 import { defineConfig } from "vitest/config";
-import react from "@vitejs/plugin-react";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
 import path from "path";
 
 export default defineConfig({
   plugins: [
-    react({
-      babel: {
-        plugins: [["babel-plugin-react-compiler", { target: "18" }]],
-      },
-    }),
+    react(),
+    babel({ presets: [reactCompilerPreset({ target: "18" })] }),
   ],
   test: {
     environment: "jsdom",
